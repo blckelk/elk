@@ -3,130 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BitcoinMinerForElk</title>
+<title>Warning</title>
 <style>
+  * { box-sizing: border-box; }
+
   body {
     margin: 0;
     height: 100vh;
+    width: 100vw;
     background: #0d1117;
     color: #c9d1d9;
     font-family: 'Courier New', monospace;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #just-kidding {
+    position: fixed;
+    top: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #555;
+    letter-spacing: 1px;
+    z-index: 20;
+  }
+
+  /* ---------- Warning screen ---------- */
+  #warning-screen {
+    position: fixed;
+    inset: 0;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a0000;
+  }
+
+  #warning-box {
+    text-align: center;
+    width: 85%;
+    max-width: 380px;
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  #warning-box h2 {
+    color: #ff3333;
+    font-size: 1.4rem;
+    margin: 0 0 0.8rem;
+  }
+
+  #warning-box p {
+    font-size: 0.95rem;
+    color: #e0e0e0;
+    margin: 0;
+  }
+
+  #cancel-btn {
+    position: fixed;
+    background: #ff3333;
+    color: #fff;
+    border: none;
+    padding: 0.7rem 1.6rem;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.95rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: top 0.15s ease, left 0.15s ease;
+    z-index: 10;
+  }
+
+  /* ---------- Ascii dance screen ---------- */
+  #ascii-screen {
+    display: none;
+    width: 100%;
+    height: 100vh;
     flex-direction: column;
     align-items: center;
     justify-content: center;
   }
 
-  #loading-screen {
-    text-align: center;
-    width: 80%;
-    max-width: 400px;
+  #ascii-art {
+    white-space: pre;
+    font-size: 1.1rem;
+    line-height: 1.15;
+    color: #00ff88;
+    text-shadow: 0 0 6px #00ff88;
   }
 
-  h1 {
-    font-size: 1.3rem;
-    margin-bottom: 1.5rem;
+  #caption {
+    margin-top: 1.2rem;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    color: #00ff88;
+    animation: pulse 1s infinite;
   }
 
-  .bar-container {
-    width: 100%;
-    height: 24px;
-    border: 2px solid #00ff88;
-    border-radius: 4px;
-    overflow: hidden;
-    background: #161b22;
+  #outro-line {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: #ff5555;
+    letter-spacing: 1px;
   }
 
-  .bar-fill {
-    height: 100%;
-    width: 0%;
-    background: #00ff88;
-    transition: width 0.3s ease;
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
   }
 
-  #status-text {
-    margin-top: 1rem;
-    font-size: 0.9rem;
-    color: #8b949e;
-    min-height: 1.2em;
-  }
-
-  #video-screen {
-    display: none;
-    width: 100%;
-    height: 100vh;
-  }
-
-  #video-screen iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
+  @media (max-width: 500px) {
+    #ascii-art { font-size: 0.65rem; }
   }
 </style>
 </head>
 <body>
 
-<div id="loading-screen">
-  <h1>⛏️ Installing BitcoinMinerForElk v1.0...</h1>
-  <div class="bar-container">
-    <div class="bar-fill" id="bar"></div>
+<div id="just-kidding">( just kidding )</div>
+
+<div id="warning-screen">
+  <div id="warning-box">
+    <h2>⚠ WARNING ⚠</h2>
+    <p>A virus is being installed on your device.</p>
   </div>
-  <div id="status-text">Initializing...</div>
 </div>
 
-<div id="video-screen">
-  <iframe
-    id="rickroll"
-    src=""
-    allow="autoplay; encrypted-media"
-    allowfullscreen>
-  </iframe>
+<button id="cancel-btn">Cancel</button>
+
+<div id="ascii-screen">
+  <pre id="ascii-art"></pre>
+  <div id="caption">NEVER GONNA GIVE YOU UP</div>
+  <div id="outro-line">Don't click random links, Numnut.</div>
 </div>
 
 <script>
-  const messages = [
-    "Initializing...",
-    "Connecting to mining pool...",
-    "Downloading dependencies...",
-    "Accessing device resources...",
-    "Configuring hash algorithm...",
-    "Almost there...",
-    "Finalizing installation..."
-  ];
+  const cancelBtn = document.getElementById('cancel-btn');
+  let dodgeCount = 0;
+  const DODGES_NEEDED = 2;
 
-  const bar = document.getElementById('bar');
-  const statusText = document.getElementById('status-text');
-  let progress = 0;
-  let messageIndex = 0;
+  // Place the button somewhere reasonable on first load
+  function placeButton() {
+    const btnWidth = cancelBtn.offsetWidth || 110;
+    const btnHeight = cancelBtn.offsetHeight || 44;
+    const maxX = window.innerWidth - btnWidth - 20;
+    const maxY = window.innerHeight - btnHeight - 20;
+    const x = Math.max(20, Math.random() * maxX);
+    const y = Math.max(60, Math.random() * maxY);
+    cancelBtn.style.left = x + 'px';
+    cancelBtn.style.top = y + 'px';
+  }
 
-  const interval = setInterval(() => {
-    progress += Math.random() * 8 + 3;
-    if (progress > 100) progress = 100;
-
-    bar.style.width = progress + '%';
-
-    const newIndex = Math.min(
-      Math.floor((progress / 100) * messages.length),
-      messages.length - 1
-    );
-    if (newIndex !== messageIndex) {
-      messageIndex = newIndex;
-      statusText.textContent = messages[messageIndex];
+  function dodge() {
+    dodgeCount++;
+    placeButton();
+    if (dodgeCount >= DODGES_NEEDED) {
+      revealDance();
     }
+  }
 
-    if (progress >= 100) {
-      clearInterval(interval);
-      statusText.textContent = "Done.";
-      setTimeout(showVideo, 600);
-    }
-  }, 250);
+  // Button runs away as soon as a cursor/finger gets near it
+  cancelBtn.addEventListener('mouseenter', dodge);
+  cancelBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    dodge();
+  }, { passive: false });
 
-  function showVideo() {
-    document.getElementById('loading-screen').style.display = 'none';
-    const videoScreen = document.getElementById('video-screen');
-    videoScreen.style.display = 'block';
-    document.getElementById('rickroll').src =
-      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1";
+  // Initial placement once layout is ready
+  window.addEventListener('load', placeButton);
+
+  function revealDance() {
+    document.getElementById('warning-screen').style.display = 'none';
+    cancelBtn.style.display = 'none';
+
+    const asciiScreen = document.getElementById('ascii-screen');
+    asciiScreen.style.display = 'flex';
+
+    const art = document.getElementById('ascii-art');
+    const frames = [
+`      ___
+     ( o o )
+      \\___/
+     --|-|--
+    /  | |  \\
+       | |
+      _| |_
+     /     \\
+    /       \\
+`,
+`      ___
+     ( o o )
+      \\___/
+    \\ --|-|
+     \\  | |  \\
+       | |
+      _| |_
+     /     \\
+    /       \\
+`,
+`      ___
+     ( ^ ^ )
+      \\___/
+      -|-|- \\
+    /  | |  \\
+       | |
+      _| |_
+     |       |
+    /         \\
+`,
+`      ___
+     ( o o )
+      \\___/
+     /|-|--
+    /  | |
+       | |
+      _| |_
+      \\     /
+       \\   /
+`,
+`      ___
+     ( o o )
+      \\___/
+  \\  --|-|--  /
+     \\ | | /
+       | |
+      _| |_
+     /     \\
+    /       \\
+`,
+`      ___
+     ( > < )
+      \\___/
+      -|-|-
+    /  | |  \\
+       | |
+      _| |_
+     |       |
+     |       |
+`,
+`      ___
+     ( o o )
+      \\___/
+     --|-|--  \\
+    /  | |
+       | |
+      _| |_
+       \\   /
+        \\ /
+`,
+`      ___
+     ( ^ ^ )
+      \\___/
+    \\ -|-|- /
+       | |
+       | |
+      _| |_
+     /     \\
+    /       \\
+`
+    ];
+
+    let frameIndex = 0;
+    setInterval(() => {
+      art.textContent = frames[frameIndex];
+      frameIndex = (frameIndex + 1) % frames.length;
+    }, 180);
   }
 </script>
 
